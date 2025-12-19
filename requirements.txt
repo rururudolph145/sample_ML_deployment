@@ -1,0 +1,23 @@
+# Core dependencies for sentiment classification app
+# Python 3.12.1 compatible versions
+
+# Web app framework
+streamlit==1.39.0
+
+# ML and NLP
+transformers==4.46.3
+torch==2.5.1
+tokenizers==0.20.3
+huggingface-hub==0.26.2
+safetensors==0.4.5
+datasets==3.2.0
+evaluate==0.4.3
+scikit-learn==1.6.1
+accelerate==1.2.1
+
+# AWS SDK for EC2 and S3
+boto3==1.35.76
+botocore==1.35.76
+
+# Environment variables
+python-dotenv==1.0.1

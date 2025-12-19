@@ -1,0 +1,39 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv/
+.DS_Store
+*.log
+.streamlit/
+
+# AWS credentials
+.aws/
+*.pem
+.env
+**/.env
+
+# Model cache
+models/cache/
+.cache/
+
+# Trained models (too large for git)
+models/
+
+# Training checkpoints (too large for git)
+**/train_dir/
+**/checkpoint-*/
+
+# AWS CLI installation files
+aws/
+awscliv2.zip
+
+# IDE settings
+.vscode/
+
+# Temporary files
+=
