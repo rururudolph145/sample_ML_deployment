@@ -1,14 +1,29 @@
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
 venv/
 env/
 ENV/
 .venv/
+.virtualenv
+
+# OS files
 .DS_Store
+Thumbs.db
+
+# Logs
 *.log
+logs/
+
+# Streamlit
 .streamlit/
 
 # AWS credentials
@@ -22,11 +37,23 @@ models/cache/
 .cache/
 
 # Trained models (too large for git)
-models/
+models/*
+!models/.gitkeep
 
 # Training checkpoints (too large for git)
 **/train_dir/
 **/checkpoint-*/
+
+# Downloaded models from S3
+s3_download_*/
+
+# MLflow
+mlflow.db
+mlruns/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb_checkpoints
 
 # AWS CLI installation files
 aws/
@@ -34,6 +61,31 @@ awscliv2.zip
 
 # IDE settings
 .vscode/
+.idea/
+*.swp
+*.swo
+*~
 
 # Temporary files
-=
+*.tmp
+*.temp
+*.bak
+
+# Old files from restructure
+app.py.old
+config.py.old
+src/
+
+# Data files (keep structure, ignore large files)
+data/*
+!data/.gitkeep
+*.csv
+*.tsv
+*.parquet
+*.pkl
+*.pickle
+
+# Test coverage
+.coverage
+htmlcov/
+.pytest_cache/
