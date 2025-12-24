@@ -1,10 +1,13 @@
-# Core dependencies for sentiment classification app
+# Core dependencies for disaster tweet classification app
 # Python 3.12.1 compatible versions
+
+# Testing framework
+pytest==9.0.2
 
 # Web app framework
 streamlit==1.39.0
 
-# ML and NLP
+# ML and NLP - TinyBERT for disaster classification
 transformers==4.46.3
 torch==2.5.1
 tokenizers==0.20.3
@@ -15,9 +18,22 @@ evaluate==0.4.3
 scikit-learn==1.6.1
 accelerate==1.2.1
 
-# AWS SDK for EC2 and S3
+# AWS SDK for S3 model storage
 boto3==1.35.76
 botocore==1.35.76
 
 # Environment variables
 python-dotenv==1.0.1
+
+# Data processing
+pandas==2.2.3
+numpy==2.2.1
+
+# API development
+fastapi==0.127.0
+uvicorn==0.40.0
+pydantic==2.10.3
+email-validator==2.2.0
+
+# HTTP client for API calls
+requests==2.32.3
