@@ -1,6 +1,7 @@
 """
 Disaster tweet classifier using TinyBERT model.
 """
+
 import sys
 from pathlib import Path
 
@@ -17,7 +18,7 @@ from shared.config import (
     ID_TO_LABEL,
     LABEL_TO_ID,
     LOCAL_MODEL_PATH,
-    S3_MODEL_PREFIX
+    S3_MODEL_PREFIX,
 )
 
 
@@ -38,7 +39,7 @@ class DisasterTweetClassifier:
         if device is None:
             self.device = 0 if torch.cuda.is_available() else -1
         else:
-            self.device = 0 if device == 'cuda' else -1
+            self.device = 0 if device == "cuda" else -1
 
         self.classifier = None
         self.id_to_label = ID_TO_LABEL
@@ -70,15 +71,13 @@ class DisasterTweetClassifier:
                         f"  3. Model files exist at "
                         f"s3://{AWS_BUCKET_NAME}/{S3_MODEL_PREFIX}/\n"
                         f"  4. A manifest file (files.txt) exists in the S3 path"
-                    )
+                    ) from e
 
             print(f"Loading model from: {self.model_path}")
             print(f"Using device: {'cuda' if self.device == 0 else 'cpu'}")
 
             self.classifier = pipeline(
-                'text-classification',
-                model=str(self.model_path),
-                device=self.device
+                "text-classification", model=str(self.model_path), device=self.device
             )
         return self.classifier
 
@@ -88,7 +87,7 @@ class DisasterTweetClassifier:
             bucket_name=AWS_BUCKET_NAME,
             region_name=AWS_REGION,
             s3_folder=S3_MODEL_PREFIX,
-            local_dir=str(self.model_path)
+            local_dir=str(self.model_path),
         )
 
     def predict(self, text):
@@ -108,10 +107,10 @@ class DisasterTweetClassifier:
         result = self.classifier(text)[0]
 
         return {
-            'label': result['label'],
-            'score': result['score'],
-            'confidence': f"{result['score']:.2%}",
-            'is_disaster': result['label'] == 'disaster'
+            "label": result["label"],
+            "score": result["score"],
+            "confidence": f"{result['score']:.2%}",
+            "is_disaster": result["label"] == "disaster",
         }
 
     def predict_batch(self, texts):
@@ -131,10 +130,10 @@ class DisasterTweetClassifier:
 
         return [
             {
-                'label': r['label'],
-                'score': r['score'],
-                'confidence': f"{r['score']:.2%}",
-                'is_disaster': r['label'] == 'disaster'
+                "label": r["label"],
+                "score": r["score"],
+                "confidence": f"{r['score']:.2%}",
+                "is_disaster": r["label"] == "disaster",
             }
             for r in results
         ]

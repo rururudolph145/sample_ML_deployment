@@ -1,6 +1,7 @@
 """
 FastAPI application for disaster tweet classification.
 """
+
 import sys
 import time
 from pathlib import Path
@@ -51,10 +52,7 @@ def disaster_classifier(data: NLPDataInput):
     inference_time_ms = int((time.time() - start_time) * 1000)
 
     output = NLPDataOutput(
-        text=data.text,
-        label=label,
-        confidence=confidence,
-        prediction_time=inference_time_ms
+        text=data.text, label=label, confidence=confidence, prediction_time=inference_time_ms
     )
     return output
 

@@ -3,6 +3,7 @@ Training script for disaster tweet classification model.
 
 Based on the prototype notebook implementation.
 """
+
 import os
 import sys
 import warnings
@@ -21,7 +22,7 @@ from transformers import (
     AutoTokenizer,
     Trainer,
     TrainingArguments,
-    pipeline
+    pipeline,
 )
 
 # Add project root to path
@@ -35,7 +36,7 @@ from shared.config import (
     LOCAL_MODEL_PATH,
     MODEL_NAME,
     MODELS_DIR,
-    S3_MODEL_PREFIX
+    S3_MODEL_PREFIX,
 )
 
 
@@ -43,13 +44,13 @@ def load_data():
     """Load and prepare the disaster tweets dataset."""
     print("Loading dataset...")
     df = pd.read_csv(
-        'https://raw.githubusercontent.com/laxmimerit/All-CSV-ML-Data-Files-Download/'
-        'refs/heads/master/twitter_disaster_tweets.csv',
-        usecols=['text', 'target']
+        "https://raw.githubusercontent.com/laxmimerit/All-CSV-ML-Data-Files-Download/"
+        "refs/heads/master/twitter_disaster_tweets.csv",
+        usecols=["text", "target"],
     )
 
     # Rename target to label
-    df = df.rename(columns={'target': 'label'})
+    df = df.rename(columns={"target": "label"})
 
     print(f"Loaded {len(df)} samples")
     print(f"Dataset preview:\n{df.head()}")
@@ -74,25 +75,16 @@ def tokenize_dataset(dataset):
     """Tokenize the dataset using TinyBERT tokenizer."""
     print("\nTokenizing dataset...")
 
-    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device}")
 
     tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME, use_fast=True)
 
     def tokenize_function(batch):
-        return tokenizer(
-            batch['text'],
-            padding=True,
-            truncation=True,
-            max_length=100
-        )
+        return tokenizer(batch["text"], padding=True, truncation=True, max_length=100)
 
     # Apply tokenization
-    dataset = dataset.map(
-        tokenize_function,
-        batched=True,
-        batch_size=None
-    )
+    dataset = dataset.map(tokenize_function, batched=True, batch_size=None)
 
     print("Tokenization complete")
     print(f"Features: {dataset['train'].features}")
@@ -105,10 +97,7 @@ def create_model():
     print("\nCreating model...")
 
     model = AutoModelForSequenceClassification.from_pretrained(
-        MODEL_NAME,
-        num_labels=len(LABEL_TO_ID),
-        id2label=ID_TO_LABEL,
-        label2id=LABEL_TO_ID
+        MODEL_NAME, num_labels=len(LABEL_TO_ID), id2label=ID_TO_LABEL, label2id=LABEL_TO_ID
     )
 
     print("Model created successfully")
@@ -139,20 +128,20 @@ def train_model(model, dataset, tokenizer):
         learning_rate=2e-5,
         per_device_train_batch_size=32,
         per_device_eval_batch_size=32,
-        evaluation_strategy='epoch',
-        save_strategy='epoch',
+        evaluation_strategy="epoch",
+        save_strategy="epoch",
         logging_steps=50,
-        load_best_model_at_end=True
+        load_best_model_at_end=True,
     )
 
     # Create trainer
     trainer = Trainer(
         model=model,
         args=args,
-        train_dataset=dataset['train'],
-        eval_dataset=dataset['test'],
+        train_dataset=dataset["train"],
+        eval_dataset=dataset["test"],
         compute_metrics=get_compute_metrics(),
-        tokenizer=tokenizer
+        tokenizer=tokenizer,
     )
 
     # Train
@@ -181,24 +170,24 @@ def test_inference():
     """Test the saved model with inference."""
     print("\nTesting inference...")
 
-    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     classifier = pipeline(
-        'text-classification',
+        "text-classification",
         model=str(LOCAL_MODEL_PATH),
-        device=0 if device.type == 'cuda' else -1
+        device=0 if device.type == "cuda" else -1,
     )
 
     test_data = [
         "I am so happy today!",
         "There is a flood in my area and I need help.",
         "There is a fire in the building!",
-        "Beautiful weather today!"
+        "Beautiful weather today!",
     ]
 
     results = classifier(test_data)
 
     print("\nInference test results:")
-    for text, result in zip(test_data, results):
+    for text, result in zip(test_data, results, strict=False):
         print(f"Text: {text}")
         print(f"  Label: {result['label']}, Score: {result['score']:.4f}")
         print()
@@ -279,7 +268,7 @@ def main():
     print("=" * 50)
 
     # Upload to S3
-    s3_client = boto3.client('s3', region_name=AWS_REGION)
+    s3_client = boto3.client("s3", region_name=AWS_REGION)
     upload_directory(LOCAL_MODEL_PATH, AWS_BUCKET_NAME, S3_MODEL_PREFIX, s3_client)
 
 

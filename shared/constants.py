@@ -16,5 +16,5 @@ EXAMPLE_TWEETS = [
     "I am so happy today!",
     "There is a flood in my area and I need help.",
     "Just had the best coffee ever!",
-    "There is a fire in the building!"
+    "There is a fire in the building!",
 ]

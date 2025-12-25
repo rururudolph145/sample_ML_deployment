@@ -1,6 +1,7 @@
 """
 Service layer for tweet predictions.
 """
+
 import sys
 from pathlib import Path
 
@@ -36,11 +37,7 @@ class PredictionService:
         """
         # Validate input
         if not text or not text.strip():
-            return {
-                'error': 'Empty text provided',
-                'label': None,
-                'score': 0.0
-            }
+            return {"error": "Empty text provided", "label": None, "score": 0.0}
 
         # Preprocess if requested
         processed_text = preprocess_tweet(text) if preprocess else text
@@ -49,8 +46,8 @@ class PredictionService:
         result = self.classifier.predict(processed_text)
 
         # Add original text to result
-        result['original_text'] = text
-        result['processed_text'] = processed_text
+        result["original_text"] = text
+        result["processed_text"] = processed_text
 
         return result
 
@@ -74,7 +71,7 @@ class PredictionService:
 
         # Add original texts
         for i, result in enumerate(results):
-            result['original_text'] = texts[i]
-            result['processed_text'] = processed_texts[i]
+            result["original_text"] = texts[i]
+            result["processed_text"] = processed_texts[i]
 
         return results

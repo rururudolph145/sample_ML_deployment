@@ -1,6 +1,7 @@
 """
 S3 utilities for downloading and uploading models.
 """
+
 import os
 import sys
 from pathlib import Path
@@ -10,12 +11,7 @@ import botocore
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from shared.config import (
-    AWS_BUCKET_NAME,
-    AWS_REGION,
-    LOCAL_MODEL_PATH,
-    S3_MODEL_PREFIX
-)
+from shared.config import AWS_BUCKET_NAME, AWS_REGION, LOCAL_MODEL_PATH, S3_MODEL_PREFIX
 
 
 def download_s3_folder(bucket_name, region_name, s3_folder, local_dir):
@@ -31,7 +27,7 @@ def download_s3_folder(bucket_name, region_name, s3_folder, local_dir):
         local_dir (str or Path): Local directory to save to
     """
     my_config = botocore.config.Config(region_name=region_name)
-    client = boto3.client('s3', config=my_config)
+    client = boto3.client("s3", config=my_config)
 
     print(f"Downloading from s3://{bucket_name}/{s3_folder} to {local_dir}")
     print("Note: Using manifest-based download (no ListBucket required)")
@@ -48,16 +44,16 @@ def download_s3_folder(bucket_name, region_name, s3_folder, local_dir):
         client.download_file(bucket_name, manifest_s3_key, manifest_local_path)
         print("   Manifest downloaded")
     except botocore.exceptions.ClientError as e:
-        error_code = e.response['Error']['Code']
+        error_code = e.response["Error"]["Code"]
         if error_code == "404":
             print(f"   Manifest file not found at {manifest_s3_key}")
             print("   Please ensure the model was uploaded with the manifest file.")
-            raise FileNotFoundError(f"Manifest file not found: {manifest_s3_key}")
+            raise FileNotFoundError(f"Manifest file not found: {manifest_s3_key}") from e
         else:
             raise
 
     # Step 2: Read the manifest to get list of files
-    with open(manifest_local_path, 'r') as f:
+    with open(manifest_local_path) as f:
         files_to_download = [line.strip() for line in f if line.strip()]
 
     print(f"\n2. Found {len(files_to_download)} files in manifest")
@@ -79,7 +75,7 @@ def download_s3_folder(bucket_name, region_name, s3_folder, local_dir):
             client.download_file(bucket_name, s3_key, local_file_path)
             downloaded_count += 1
         except botocore.exceptions.ClientError as e:
-            error_code = e.response['Error']['Code']
+            error_code = e.response["Error"]["Code"]
             if error_code == "404":
                 print(f"   File not found: {s3_key} (skipping)")
                 failed_files.append(relative_path)
@@ -110,10 +106,7 @@ def main():
     LOCAL_MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     download_s3_folder(
-        AWS_BUCKET_NAME,
-        AWS_REGION,
-        s3_folder=S3_MODEL_PREFIX,
-        local_dir=str(LOCAL_MODEL_PATH)
+        AWS_BUCKET_NAME, AWS_REGION, s3_folder=S3_MODEL_PREFIX, local_dir=str(LOCAL_MODEL_PATH)
     )
 
     print("\nModel downloaded successfully!")

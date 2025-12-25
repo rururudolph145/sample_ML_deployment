@@ -1,6 +1,7 @@
 """
 Streamlit frontend for disaster tweet classification.
 """
+
 import sys
 import warnings
 from pathlib import Path
@@ -20,16 +21,12 @@ from shared.config import (
     LAYOUT,
     MAX_TEXT_LENGTH,
     PAGE_ICON,
-    PAGE_TITLE
+    PAGE_TITLE,
 )
 from shared.constants import EXAMPLE_TWEETS
 
 # Page configuration
-st.set_page_config(
-    page_title=PAGE_TITLE,
-    page_icon=PAGE_ICON,
-    layout=LAYOUT
-)
+st.set_page_config(page_title=PAGE_TITLE, page_icon=PAGE_ICON, layout=LAYOUT)
 
 
 # Load model with caching
@@ -68,8 +65,8 @@ user_input = st.text_area(
     "Enter tweet text here:",
     height=DEFAULT_TEXT_HEIGHT,
     max_chars=MAX_TEXT_LENGTH,
-    value=st.session_state.get('user_input', ''),
-    placeholder="Type or paste a tweet to classify..."
+    value=st.session_state.get("user_input", ""),
+    placeholder="Type or paste a tweet to classify...",
 )
 
 # Character counter
@@ -87,8 +84,8 @@ if predict:
                 # Get prediction
                 result = prediction_service.predict_tweet(user_input)
 
-                if 'error' in result:
-                    st.error(result['error'])
+                if "error" in result:
+                    st.error(result["error"])
                 else:
                     # Display results
                     st.subheader("Classification Results:")
@@ -98,17 +95,17 @@ if predict:
 
                     with col1:
                         # Show classification with color coding
-                        if result['is_disaster']:
+                        if result["is_disaster"]:
                             st.error(f"🚨 **{result['label'].upper()}**")
                         else:
                             st.success(f"✅ **{result['label'].upper()}**")
 
                     with col2:
                         # Show confidence
-                        st.metric("Confidence", result['confidence'])
+                        st.metric("Confidence", result["confidence"])
 
                     # Show confidence bar
-                    st.progress(result['score'])
+                    st.progress(result["score"])
 
                     # Additional info
                     with st.expander("Details"):

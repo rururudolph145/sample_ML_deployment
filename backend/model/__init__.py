@@ -1,6 +1,7 @@
 """
 ML model components for disaster tweet classification
 """
+
 from .classifier import DisasterTweetClassifier
 
-__all__ = ['DisasterTweetClassifier']
+__all__ = ["DisasterTweetClassifier"]

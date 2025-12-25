@@ -1,6 +1,7 @@
 """
 Streamlit frontend for disaster tweet classification (API version).
 """
+
 import json
 import sys
 import warnings
@@ -17,18 +18,15 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.config import (
     APP_DESCRIPTION,
     APP_TITLE,
+    DEFAULT_TEXT_HEIGHT,
     LAYOUT,
     MAX_TEXT_LENGTH,
     PAGE_ICON,
-    PAGE_TITLE
+    PAGE_TITLE,
 )
 
 # Page configuration
-st.set_page_config(
-    page_title=PAGE_TITLE,
-    page_icon=PAGE_ICON,
-    layout=LAYOUT
-)
+st.set_page_config(page_title=PAGE_TITLE, page_icon=PAGE_ICON, layout=LAYOUT)
 
 # Define the API endpoint
 API_ENDPOINT = "http://localhost:8000/api/v1/"
@@ -55,11 +53,12 @@ with col2:
 # Create input fields for each tweet
 texts = []
 for i in range(st.session_state.num_tweets):
-    tweet = st.text_input(
+    tweet = st.text_area(
         f"Tweet {i + 1}:",
         key=f"tweet_{i}",
+        height=DEFAULT_TEXT_HEIGHT,
         max_chars=MAX_TEXT_LENGTH,
-        placeholder="Type or paste a tweet to classify..."
+        placeholder="Type or paste a tweet to classify...",
     )
     st.caption(f"Characters: {len(tweet)}/{MAX_TEXT_LENGTH}")
     if tweet.strip():
@@ -70,44 +69,35 @@ if texts:
     st.caption(f"{len(texts)} tweet(s) entered")
 
 user_id = st.text_input(
-    "Enter user ID:",
-    value=st.session_state.get('user_id', ''),
-    placeholder="user@agc.com"
+    "Enter user ID:", value=st.session_state.get("user_id", ""), placeholder="user@agc.com"
 )
 
 data = {"text": texts, "user_id": user_id}
 model_api = "disaster_tweet_classification"
 
 predict = st.button(
-    "Classify Tweet",
-    type="primary",
-    disabled=len(texts) == 0 or not user_id.strip()
+    "Classify Tweet", type="primary", disabled=len(texts) == 0 or not user_id.strip()
 )
 
 if predict:
     with st.spinner("Analyzing tweet..."):
         try:
             payload = json.dumps(data)
-            response = requests.post(
-                API_ENDPOINT + model_api,
-                headers=HEADERS,
-                data=payload
-            )
+            response = requests.post(API_ENDPOINT + model_api, headers=HEADERS, data=payload)
             result = response.json()
 
             st.subheader("Classification Results:")
-            st.caption(f"Inference time: {result['prediction_time']} ms")
 
-            for i, text in enumerate(result['text']):
+            for i, text in enumerate(result["text"]):
                 st.write(f"**Tweet {i + 1}:** {text}")
-                label = result['label'][i]
-                confidence = result['confidence'][i]
+                label = result["label"][i]
+                confidence = result["confidence"][i]
 
                 # Create two columns for label and confidence
                 col1, col2 = st.columns(2)
 
                 with col1:
-                    if label == 'disaster':
+                    if label == "disaster":
                         st.error(f"🚨 **{label.upper()}**")
                     else:
                         st.success(f"✅ **{label.upper()}**")
@@ -118,6 +108,11 @@ if predict:
                 # Show confidence bar
                 st.progress(confidence)
                 st.divider()
+
+            # Calculation details
+            with st.expander("Calculation Details"):
+                st.write(f"**Number of tweets:** {len(result['text'])}")
+                st.write(f"**Inference time:** {result['prediction_time']} ms")
 
         except Exception as e:
             st.error(f"Error during prediction: {e}")

@@ -1,6 +1,7 @@
 """
 Text preprocessing utilities for tweets
 """
+
 import re
 
 
@@ -15,10 +16,10 @@ def clean_text(text):
         str: Cleaned text
     """
     # Remove extra whitespace
-    text = ' '.join(text.split())
+    text = " ".join(text.split())
 
     # Remove multiple spaces
-    text = re.sub(r'\s+', ' ', text)
+    text = re.sub(r"\s+", " ", text)
 
     return text.strip()
 
