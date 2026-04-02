@@ -1,7 +1,7 @@
 """
 Streamlit frontend for disaster tweet classification (API version).
 """
-
+import os
 import json
 import sys
 import warnings
@@ -29,7 +29,12 @@ from shared.config import (
 st.set_page_config(page_title=PAGE_TITLE, page_icon=PAGE_ICON, layout=LAYOUT)
 
 # Define the API endpoint
-API_ENDPOINT = "http://localhost:8000/api/v1/"
+
+API_ENDPOINT = os.getenv(
+    "API_ENDPOINT",
+    "http://localhost:8000/api/v1/"
+)
+
 HEADERS = {"Content-Type": "application/json"}
 
 # App UI
